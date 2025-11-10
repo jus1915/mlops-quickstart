@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.14.1
+    command: >
+      mlflow server
+        --backend-store-uri sqlite:////mlflow/mlflow.db
+        --default-artifact-root /mlflow/artifacts
+        --host 0.0.0.0
+        --port 5000
+    volumes:
+      - ./mlruns:/mlflow/artifacts
+      - ./.mlflow:/mlflow
+    ports:
+      - "5000:5000"
+
+  airflow:
+    image: apache/airflow:2.10.2-python3.10
+    depends_on:
+      - mlflow
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/app
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW_UID: "${AIRFLOW_UID:-50000}"
+      PYTHONPATH: /opt/app
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    user: "${AIRFLOW_UID:-50000}:0"
+    volumes:
+      - ./:/opt/app
+      - airflow-logs:/opt/airflow/logs
+      - airflow-db:/opt/airflow
+    command: >
+      bash -c "pip install --no-cache-dir -r /opt/app/requirements.txt &&
+               airflow db migrate &&
+               airflow standalone"
+    ports:
+      - "8080:8080"
+
+  api:
+    build: .
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_URI: models:/demo_autoencoder/Production
+    depends_on:
+      - mlflow
+    ports:
+      - "8000:8000"
+
+volumes:
+  airflow-logs:
+  airflow-db:
