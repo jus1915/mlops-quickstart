@@ -12,7 +12,7 @@ Autoencoder(사실상 PCA 기반)의 재구성 오차를 추적하면서 주기�
 
 ## 디렉터리 구조
 ```
-daq_project/
+mlops-quickstart/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── mlflow_pyfunc_ae.py
@@ -28,7 +28,7 @@ daq_project/
 ## 빠른 시작 (Docker)
 1. **선행 조건**: Docker + Docker Compose, 6GB 이상 메모리.
 2. (리눅스/맥) `export AIRFLOW_UID=$(id -u)` / (파워셸) `setx AIRFLOW_UID 50000`
-3. 프로젝트 루트(`daq_project/`)에서 `docker compose up --build`
+3. 프로젝트 루트(`mlops-quickstart/`)에서 `docker compose up --build`
 4. 서비스 URL  
    - MLflow Tracking: http://localhost:5000  
    - Airflow Webserver: http://localhost:8080 (standalone 모드, 로그에 기본 계정 표시)  
